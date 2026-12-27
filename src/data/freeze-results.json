@@ -1,18 +1,18 @@
 {
-  "commit": "5d1c64d",
+  "commit": "ea3a355",
   "source": "README of H1MAA/FreeZe-Reimplementation, Evaluation",
   "setup": "IPD val 000012/000000, object 0, 5 instances x 11 seeds, ground-truth masks; pose step on saved DINOv2 ViT-g and GeDi features",
   "counts": {
     "fused": {
-      "correct": 49,
+      "correct": 55,
       "runs": 55
     },
     "geometric": {
-      "correct": 44,
+      "correct": 46,
       "runs": 55
     },
     "visual": {
-      "correct": 43,
+      "correct": 55,
       "runs": 55
     }
   }

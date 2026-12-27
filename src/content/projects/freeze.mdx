@@ -40,7 +40,7 @@ The authors released no code, so we rebuilt the method from the paper for OpenCV
 
 ## Method
 
-Every point on the CAD model gets two descriptors: DINOv2 features from rendered views, and GeDi features from its geometry. The same descriptors are computed for the part in the scene and matched to the model. RANSAC proposes several poses, ICP refines them, and the one that explains the most scene points is kept.
+Every point on the CAD model gets two descriptors: DINOv2 features from rendered views, and GeDi features from its geometry. The same descriptors are computed for the part in the scene and matched to the model. RANSAC proposes several poses and ICP refines them. The best ones are also tried turned by 180 degrees, and the pose that explains the most scene points is kept.
 
 <Figure n={1} caption="The pipeline, each stage styled by who built it."><FreezePipeline /></Figure>
 
@@ -50,13 +50,13 @@ Every point on the CAD model gets two descriptors: DINOv2 features from rendered
 
 ## Results
 
-A check on one bin image with five copies of one part, each tried with 11 random seeds. It is not yet an evaluation against the paper.
+A check on one bin image with five copies of one part, each tried with 11 random seeds. The pose step was developed on the same image, so this is not yet an evaluation against the paper.
 
 <FreezeResults />
 
 ## Limitations
 
-The misses are 180-degree flips: the visible face stays in place, so both poses look alike to the features.
+With geometric features alone, all nine misses are 180-degree flips of the same part: the visible face stays in place, so both poses look alike.
 
 ## Planned work
 
