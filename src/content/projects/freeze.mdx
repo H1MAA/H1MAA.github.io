@@ -54,9 +54,11 @@ The first full run, on one bin image with five copies of one part. It is not yet
 
 <FreezeResults />
 
+After that run I changed how the final pose is chosen: several candidates are refined, and the one that explains the most scene points is kept. Re-running only that step on the saved features of the same image, with ground-truth masks and 11 random seeds for each of the five parts, gave 49 correct poses out of 55 with visual and geometric features.
+
 ## Limitations
 
-Most misses in that run were 180-degree flips: the visible face stays in place, so both poses look alike to the features.
+Most misses in the full run were 180-degree flips: the visible face stays in place, so both poses look alike to the features.
 
 We implemented symmetry disambiguation but disabled it for the competition run.
 
