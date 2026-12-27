@@ -1,0 +1,90 @@
+---
+import './theme.css';
+import Header from './Header.astro';
+import Pic from '../../components/Pic.astro';
+import LiveRegistration from '../../components/figures/LiveRegistration.astro';
+import { getRegistration } from '../../lib/registration-data';
+import { projectHref, groupBy } from '../../lib/format';
+import type { HomeProps } from '../types';
+const { profile, projects, base } = Astro.props as HomeProps;
+const registration = getRegistration();
+---
+<div class="qt">
+  <div class="wrap">
+    <Header base={base} onHome />
+    <main id="main" class="man">
+      <h2 class="label" id="about">NAME</h2>
+      <div class="who">
+        <div class="photo"><Pic src={profile.photo.src} alt={profile.photo.alt} ratio="4 / 5" /></div>
+        <div class="intro">
+          <h1>{profile.name}</h1>
+          <p class="title">{profile.title}</p>
+          <p class="muted">{profile.degree}</p>
+          <div class="bio">{profile.bio.split("\n\n").map((para) => <p>{para}</p>)}</div>
+          <ul class="cmds" style="margin-top: 16px">{profile.links.map((l) => <li><a href={l.href}>{l.label.toLowerCase()}</a></li>)}</ul>
+        </div>
+      </div>
+
+      <h2 class="label" id="experience">EXPERIENCE</h2>
+      <div class="stack">
+        {groupBy(profile.experience).map((g, gi) => (
+          <>
+            <h3 class="group">{g.group.toLowerCase()}/</h3>
+            {g.items.map((x, i) => (
+              <div>
+                <p class:list={['date', { now: gi === 0 && i === 0 && x.end === 'now' }]}>{x.start} .. {x.end}</p>
+                <h4>{x.role}, {x.org}</h4>
+                {x.gloss && <p class="muted">{x.gloss}</p>}
+                <p class="muted">{x.summary}</p>
+                {x.points?.length > 0 && <ul class="points">{x.points.map((pt) => <li>{pt}</li>)}</ul>}
+              </div>
+            ))}
+          </>
+        ))}
+      </div>
+
+      <h2 class="label" id="projects">PROJECTS</h2>
+      <div class="stack wide">
+        {projects.map((p) => {
+          const href = projectHref(base, p.id, p.data.hasPage);
+          return (
+            <article class="proj">
+              <div class="thumb">{p.id === 'freeze' && registration ? <LiveRegistration data={registration} label="FreeZe estimating a part's pose: scene points in grey, the model in blue moving to its estimated pose, then the pose's X, Y and Z axes" /> : <Pic src={p.data.image.src} still={p.data.image.still} alt={p.data.image.alt} />}</div>
+              <div class="info">
+                <h3 class="path">{href ? <a href={href}>/work/{p.id}</a> : <span>/work/{p.id}</span>}</h3>
+                <p><strong>{p.data.title}.</strong> {p.data.summary}</p>
+                <p class="cmds">
+                  {p.data.code ? <a href={p.data.code}>code</a> : p.data.codeNote && <span class="warn">code: private</span>}
+                  {href && <a href={href}>more<span class="visually-hidden"> about {p.data.title}</span></a>}
+                </p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <h2 class="label" id="education">EDUCATION</h2>
+      <div class="stack">
+        {profile.education.map((e) => (
+          <div>
+            <p class="date">{e.start} .. {e.end}</p>
+            <h3>{e.degree}</h3>
+            <p class="muted">{e.school}</p>
+            <dl class="facts">
+              {e.gpa && <><dt>gpa</dt><dd>{e.gpa}</dd></>}
+              {e.project && <><dt>project</dt><dd>{e.project}</dd></>}
+              {e.coursework?.length > 0 && <><dt>relevant coursework</dt><dd><ul class="courses">{e.coursework.map((c) => <li>{c}</li>)}</ul></dd></>}
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="label" id="contact">CONTACT</h2>
+      <div>
+        <p style="margin-bottom: 10px">{profile.contact.text}</p>
+        <ul class="cmds">{profile.contact.links.map((l) => <li><a href={l.href}>{l.label.toLowerCase()}</a></li>)}</ul>
+      </div>
+    </main>
+    <footer>last updated {profile.updated} / <a href="/colophon/">colophon</a></footer>
+  </div>
+</div>

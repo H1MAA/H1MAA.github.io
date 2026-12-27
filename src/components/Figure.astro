@@ -1,0 +1,11 @@
+---
+// A numbered figure for project write-ups: an image (src) or any drawing passed as children.
+// Themes style it through .figure / .figure-caption.
+import Pic from './Pic.astro';
+interface Props { n: number; caption: string; src?: string; still?: string; alt?: string; fit?: 'cover' | 'contain'; ratio?: string; }
+const { n, src, still, alt = '', caption, fit = 'cover', ratio = '4 / 3' } = Astro.props;
+---
+<figure class="figure" id={`fig-${n}`}>
+  {src ? <Pic src={src} still={still} alt={alt} ratio={ratio} fit={fit} /> : <slot />}
+  <figcaption class="figure-caption">Fig. {n}. {caption}</figcaption>
+</figure>

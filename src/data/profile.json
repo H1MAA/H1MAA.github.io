@@ -1,0 +1,117 @@
+{
+  "name": "Ibrahim Hamoda",
+  "handle": "ibrahim-hamoda",
+  "title": "Computer Vision Engineer",
+  "degree": "BEng Mechatronics and Robotics, Alexandria University",
+  "bio": "I work on navigation for autonomous drones, with a focus on computer vision and machine learning.\n\nAspiring to pursue graduate studies in robotics and AI, I am particularly drawn to research that explores how machines can perceive and understand their environment to make informed decisions.",
+  "now": "Pylon UMP, drone navigation",
+  "photo": {
+    "src": "/img/me.jpg",
+    "alt": "Photo of Ibrahim Hamoda"
+  },
+  "links": [
+    {
+      "label": "CV",
+      "href": "/cv/"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/H1MAA"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com/in/ibrahim-hamoda/"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:ibra.mohamed942@gmail.com"
+    }
+  ],
+  "experience": [
+    {
+      "start": "2025-09",
+      "end": "now",
+      "role": "Computer Vision Engineer",
+      "org": "Pylon UMP",
+      "summary": "Vision-based localization for drones flying without GPS, and real-time detection of small aerial targets on embedded GPUs.",
+      "gloss": "a drone startup in Egypt",
+      "group": "Work",
+      "points": [
+        "Developed two on-board position estimators for flight without GPS: monocular visual odometry, and retrieval against satellite imagery, on an NVIDIA Jetson.",
+        "Fine-tuned detectors for tiny aerial targets, running with TensorRT at 25 FPS on a Jetson Orin Nano (1.5x the PyTorch baseline).",
+        "Flew a successful GPS-denied test flight in October 2026."
+      ]
+    },
+    {
+      "start": "2024-08",
+      "end": "2025-08",
+      "role": "Computer Vision Team Lead",
+      "org": "Alex Eagles",
+      "summary": "Led a five-engineer perception team; trained runway debris detection on 100,000 synthetic Blender images and reached 80% mAP at 0.7 IoU on real runway footage.",
+      "gloss": "a university drone competition team",
+      "group": "Student teams"
+    },
+    {
+      "start": "2023-06",
+      "end": "2024-07",
+      "role": "Autonomous Systems Engineer",
+      "org": "Alex Eagles",
+      "summary": "Built an aerial pipeline that detects, classifies and locates ground targets in GPS coordinates; TensorRT made the on-board detectors 4x faster on a Jetson Nano.",
+      "gloss": "",
+      "group": "Student teams"
+    },
+    {
+      "start": "2022-07",
+      "end": "2023-10",
+      "role": "Robotics Engineer",
+      "org": "M.I.A",
+      "summary": "Integrated the localization stack for competition robots: Cartographer SLAM over wheel odometry, IMU and LiDAR, with hand-derived kinematics for three chassis types.",
+      "gloss": "\"Made in Alexandria\", a student robotics team",
+      "group": "Student teams"
+    }
+  ],
+  "education": [
+    {
+      "start": "2020",
+      "end": "2025",
+      "degree": "BEng Mechatronics and Robotics Engineering",
+      "school": "Alexandria University",
+      "gpa": "3.5/4.0",
+      "coursework": [
+        "Machine Learning",
+        "Artificial Intelligence",
+        "Computer Vision",
+        "Identification Estimation and Learning",
+        "Digital Control Systems",
+        "Autotronics",
+        "Numerical Methods",
+        "Linear Algebra",
+        "Probability and Statistics"
+      ],
+      "project": "\"Design and Simulation of a Lightweight End-to-End Self-Driving Model\" (8-person team)"
+    }
+  ],
+  "contact": {
+    "text": "Through email: ibra.mohamed942@gmail.com.",
+    "links": [
+      {
+        "label": "Email",
+        "href": "mailto:ibra.mohamed942@gmail.com"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com/in/ibrahim-hamoda/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/H1MAA"
+      },
+      {
+        "label": "CV",
+        "href": "/cv/"
+      }
+    ]
+  },
+  "updated": "2026-12-27",
+  "copy": "final"
+}

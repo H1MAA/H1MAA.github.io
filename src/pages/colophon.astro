@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { themes } from '../themes';
+import { THEME } from '../site.config';
+import { pageTitle } from '../lib/meta';
+import profile from '../data/profile.json';
+const { Page } = themes[THEME];
+const fonts = THEME !== 'terminal'
+  ? 'Literata (text) and Commit Mono (values)'
+  : 'Spline Sans Mono (headings and paths) and Atkinson Hyperlegible Next (text)';
+---
+<Base title={pageTitle('Colophon')} description="How this site is made: fonts, stack, images and conventions." route="/colophon/" theme={THEME} ogImage="/og/colophon.png">
+  <Page base="/" title="Colophon">
+    <p>Set in {fonts}, self-hosted.</p>
+    <p>Built with Astro as a static site and hosted on GitHub Pages. No tracking and no cookies.</p>
+    {THEME !== 'terminal' && <p>The red, green and blue marks follow the robotics convention for coordinate axes: X red, Y green, Z blue. They appear only in figures and the icon.</p>}
+    <p>Some photos come from Unsplash; every image is credited in the site's source.</p>
+    <p>Updated {profile.updated}.</p>
+  </Page>
+</Base>

@@ -1,0 +1,53 @@
+---
+import './theme.css';
+import Header from './Header.astro';
+import Pic from '../../components/Pic.astro';
+import LiveRegistration from '../../components/figures/LiveRegistration.astro';
+import { getRegistration } from '../../lib/registration-data';
+import { render } from 'astro:content';
+import type { ProjectProps } from '../types';
+const { entry, base } = Astro.props as ProjectProps;
+const d = entry.data;
+const { Content } = await render(entry);
+const registration = entry.id === 'freeze' ? getRegistration() : null;
+---
+<div class="qu">
+  <div class="wrap">
+    <Header base={base} />
+    <main id="main">
+      <h1>{d.title}</h1>
+      <p class="sub">{d.subtitle}</p>
+      {registration
+        ? <div class="lead"><LiveRegistration ratio="21 / 9" data={registration} label="FreeZe aligning the part to the scene: scene points in grey, the model in blue moving to its estimated pose, then the pose's X, Y and Z axes" caption="FreeZe aligning one part in a real bin scene: rejected guesses, then ICP, then the pose. Drag to turn the view." /></div>
+        : d.lead && <div class="lead"><Pic src={d.lead.src} alt={d.lead.alt} ratio={d.leadFit === 'contain' ? '16 / 7' : '21 / 9'} fit={d.leadFit} /></div>}
+      <div class="cols">
+        <article class="prose">
+          <Content />
+          {d.credits && <><h2 id="credits">Credits</h2><p>{d.credits}</p></>}
+        </article>
+        <aside class="margin" aria-label="Project facts">
+          <dl>
+            {d.team && <><dt>Team</dt><dd>{d.team}</dd></>}
+            {d.stack.length > 0 && <><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></>}
+          </dl>
+          {d.whatIDid.length > 0 && (
+            <div class="box">
+              <p class="boxh">What I did</p>
+              <ul>{d.whatIDid.map((w) => <li>{w}</li>)}</ul>
+            </div>
+          )}
+          {d.revisions.length > 0 && (
+            <>
+              <p class="boxh">Revision history</p>
+              <ol class="revs">
+                {d.revisions.map((r) => <li class:list={{ planned: !r.done }}><span class="mono">Rev {r.rev}</span> {r.label}, {r.date}</li>)}
+              </ol>
+            </>
+          )}
+          <ul class="links">{d.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </aside>
+      </div>
+    </main>
+    <footer><a href={`${base}#projects`}>All projects</a></footer>
+  </div>
+</div>

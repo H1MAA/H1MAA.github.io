@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import profile from '../data/profile.json';
+import { themes } from '../themes';
+import { THEME } from '../site.config';
+import { getProjects } from '../lib/projects';
+import { homeTitle, homeDescription, personJsonLd } from '../lib/meta';
+const { Home } = themes[THEME];
+const projects = await getProjects();
+---
+<Base title={homeTitle} description={homeDescription} route="/" theme={THEME} ogImage="/og/home.png" jsonLd={personJsonLd}>
+  <Home profile={profile} projects={projects} base="/" />
+</Base>

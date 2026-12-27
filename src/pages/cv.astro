@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { themes } from '../themes';
+import { THEME } from '../site.config';
+import { hasImage } from '../lib/format';
+import { pageTitle } from '../lib/meta';
+import profile from '../data/profile.json';
+import pages from '../data/cv-pages.json'; // written by npm run sync:cv
+const { Page } = themes[THEME];
+const hasPdf = hasImage('/cv.pdf');
+---
+<Base title={pageTitle('CV')} description={`The CV of ${profile.name}, ${profile.title}, as a PDF.`} route="/cv/" theme={THEME} ogImage="/og/cv.png">
+  <Page base="/" title="CV">
+    {hasPdf
+      ? <>
+          <p><a href="/cv.pdf">Download the CV (PDF)</a>. Updated {profile.updated}.</p>
+          <div class="cv-pages">
+            {pages.map((p, i) => (
+              <a href="/cv.pdf"><img src={p.src} width={p.width} height={p.height} loading={i ? 'lazy' : 'eager'} alt={`CV, page ${i + 1} of ${pages.length}. Opens the PDF, which has the text.`} /></a>
+            ))}
+          </div>
+        </>
+      : <p>The PDF is on its way. Until then, the home page lists my experience, projects and education.</p>}
+  </Page>
+</Base>
+<style is:global>
+  main.page:has(.cv-pages) { max-width: 960px; }
+  .cv-pages { display: grid; gap: 24px; margin-top: 24px; }
+  .cv-pages a { display: block; }
+  .cv-pages img { display: block; width: 100%; height: auto; background: #FFFFFF; border: 1px solid var(--rule); box-sizing: border-box; }
+</style>

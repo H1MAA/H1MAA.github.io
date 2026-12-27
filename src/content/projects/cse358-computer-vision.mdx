@@ -1,0 +1,43 @@
+---
+title: "Computer vision course projects (CSE 358)"
+summary: "Three CSE 358 assignments, cleaned up in 2026: Inception-v3 written from the paper, a hand-written Hough lane detector, and a comparison of pretrained object detectors."
+order: 4
+image: { src: "/img/cse358-card.jpg", alt: "Results from the three assignments: pets labelled with their predicted expression, two right and two wrong, a detected tennis player, and lane lines on a road" }
+code: "https://github.com/H1MAA/cse358-computer-vision"
+codeNote: null
+hasPage: true
+subtitle: "Inception-v3 from the paper, a hand-written Hough transform, and three detectors compared on COCO"
+lead: { src: "/img/cse358-lead.jpg", alt: "Results from the three assignments: pets labelled with their predicted expression, two right and two wrong, a detected tennis player, and lane lines on a road, with a second detection in a street scene" }
+leadFit: contain
+team: "Ibrahim Hamoda, Ahmed Reda, Hattan Yossri"
+stack: ["Python", "PyTorch", "PyTorch Lightning", "NumPy", "OpenCV", "torchvision", "Ultralytics"]
+whatIDid:
+  - "Wrote Inception-v3 and its training code."
+  - "Rewrote the lane detector's Hough transform in NumPy, about 13x faster on a 640x480 test scene."
+  - "Wrote the COCO loading and mAP code for the detector comparison."
+  - "Cleaned up and tested all three in 2026."
+links: 
+  - { label: "Code", href: "https://github.com/H1MAA/cse358-computer-vision" }
+  - { label: "Inception-v3 paper", href: "https://arxiv.org/abs/1512.00567" }
+credits: "Teammates: Ahmed Reda (VGG16, ResNet50, MobileNetV1 and DenseNet121, the detector evaluator class, RF-DETR) and Hattan Yossri (the first Hough accumulator, the dataset download script, the final Kaggle run). Data: Pet's Facial Expression Image Dataset by Ansh Tanwar (Kaggle, CC BY 4.0); COCO images (Flickr, individual licences). Paper: C. Szegedy et al., Rethinking the Inception Architecture (CVPR 2016)."
+copy: final
+---
+import Figure from '../../components/Figure.astro';
+
+## Inception-v3
+
+Written layer by layer from the paper and trained from scratch on 1,000 pet photos with four expressions. It reached 0.42 test accuracy (16 of 38 images, one seed; chance is 0.25). A frozen pretrained ResNet50 reached 0.53 on the same images.
+
+<Figure n={1} src="/img/cse358-inception-predictions.jpg" alt="Eight pet photos, each labelled with the predicted expression and whether it is right" caption="Every fifth test photo with its predicted expression: 3 of these 8 are right. Photos from the Pet's Facial Expression Image Dataset by Ansh Tanwar, CC BY 4.0." fit="contain" ratio="1350 / 670" />
+
+## Lane detection
+
+Edge pixels vote for lines in a Hough accumulator written in NumPy. It finds the lane lines on two of five road photos and part of them on two more, and fails on a paved street.
+
+<Figure n={2} src="/img/cse358-lane-detection-real-roads.jpg" alt="Five road photos with green detected lane lines; the last, a paved street, has lines across the paving" caption="Detected lines on five road photos: two full results, two partial, and a failure on a paved street. Photos from the CSE 358 assignment materials; original source unknown." fit="contain" ratio="16 / 9" />
+
+## Object detection
+
+Three pretrained detectors on the 5,000 COCO val2017 images. In the 2025 run, Faster R-CNN reached 0.363 mAP, YOLOv8m 0.405 and RF-DETR 0.424. The comparison was not fair: the confidence thresholds differed, and YOLOv8m got RGB images where it expects BGR. The corrected version has not been rerun yet.
+
+<Figure n={3} src="/img/cse358-object-detection-examples-2025.jpg" alt="Grid of twelve COCO photos with red predicted and green ground-truth boxes, four per model" caption="2025 notebook output: best and worst detections by box overlap for each model. Images from the COCO dataset (Flickr, individual licences)." fit="contain" ratio="4 / 3" />

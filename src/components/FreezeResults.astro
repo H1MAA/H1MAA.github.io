@@ -1,0 +1,32 @@
+---
+// FreeZe results from the GPU run (src/data/freeze-results.json, exported by the FreeZe repo).
+// One image, one object: a smoke test, stated as such under the table.
+import results from '../data/freeze-results.json';
+const labels: Record<string, string> = {
+  'GT/fused': 'Visual and geometric features',
+  'GT/geometric': 'Geometric only',
+  'GT/visual': 'Visual only',
+  'SAM-6D/fused': 'Both, with automatic SAM-6D masks',
+};
+const rows = Object.entries(results.counts).map(([k, c]) => ({ label: labels[k] ?? k, correct: c.correct, runs: c.runs }));
+---
+<figure class="results">
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Correct poses</th></tr></thead>
+      <tbody>
+        {rows.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.correct} of {r.runs}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <figcaption>Correct means an average point error under 10% of the part's size. The first three rows use ground-truth masks.</figcaption>
+</figure>
+<style>
+  .results { margin: 24px 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  thead th { color: var(--muted); font-size: 14px; }
+  .num { white-space: nowrap; }
+  figcaption { padding-top: 10px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+</style>

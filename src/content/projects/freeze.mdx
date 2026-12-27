@@ -1,0 +1,68 @@
+---
+title: "Rebuilding FreeZe"
+summary: "Rebuilt a zero-shot 6D pose estimator from the paper alone, since the authors released no code, and entered it in OpenCV's 2025 Bin-Picking Challenge."
+order: 1
+image: { src: "/img/freeze-features.jpg", alt: "A cordless drill beside the same drill as a point cloud; the chuck is blue, the body and labels green, the trigger red and the grip pink" }
+code: "https://github.com/H1MAA/FreeZe-Reimplementation"
+codeNote: null
+hasPage: true
+subtitle: "Zero-shot 6D pose estimation, rebuilt from the paper"
+lead: { src: "/img/freeze_2.jpg", alt: "Robot arm handling parts on a production line" }
+team: "Mohamed Bassem, Ahmed Anan, Hattan Yossri, Ahmed Reda and Yousef Kotp"
+stack: ["Python", "PyTorch", "Open3D", "DINOv2", "GeDi", "ROS 2", "Docker"]
+whatIDid:
+  - "One of two core developers in a six-person team."
+  - "Geometric features: GeDi at two scales."
+  - "Feature fusion, balanced so neither type dominates the matching."
+  - "The offline pipeline: CAD sampling, rendering and feature caching."
+  - "The ROS 2 and Docker submission, adapted from the challenge template."
+  - "The 2026 refactor into a clean repository."
+revisions:
+  - { rev: "A", label: "Competition entry", date: "May 2025", done: true }
+  - { rev: "B", label: "Public cleanup", date: "December 2026", done: true }
+  - { rev: "C", label: "Evaluated against the paper", date: "planned", done: false }
+links:
+  - { label: "Code", href: "https://github.com/H1MAA/FreeZe-Reimplementation" }
+  - { label: "Paper", href: "https://arxiv.org/abs/2312.00947" }
+  - { label: "Challenge", href: "https://bpc.opencv.org/" }
+credits: "Paper: A. Caraffa, D. Boscaini, A. Hamza and F. Poiesi, ECCV 2024. Teammates: Mohamed Bassem (visual branch), Ahmed Anan (first pose solver), Hattan Yossri (pose estimator), Ahmed Reda (SAM-6D segmentation) and Yousef Kotp (feature extraction). Models: DINOv2, SAM-6D, GeDi. Data: IPD by Intrinsic (CC BY 4.0) and the YCB Object and Model Set."
+copy: final
+---
+import Figure from '../../components/Figure.astro';
+import FreezePipeline from '../../components/figures/FreezePipeline.astro';
+import FreezeResults from '../../components/FreezeResults.astro';
+
+## Overview
+
+A robot picking parts from a bin needs each part's 6D pose: where it is and how it is turned. FreeZe estimates that pose for parts it has never been trained on, from one RGB-D image and the part's CAD model.
+
+The authors released no code, so we rebuilt the method from the paper for OpenCV's 2025 Bin-Picking Challenge. In 2026, I refactored it as a clean repository.
+
+## Method
+
+Every point on the CAD model gets two descriptors: DINOv2 features from rendered views, and GeDi features from its geometry. The same descriptors are computed for the part in the scene and matched to the model, then RANSAC and ICP give the pose.
+
+<Figure n={1} caption="The pipeline, each stage styled by who built it."><FreezePipeline /></Figure>
+
+<Figure n={2} src="/img/freeze-triptych.jpg" alt="Three panels: a crop of a real bin image, the part's CAD model, and the estimated pose drawn over the crop" caption="The input crop, the CAD model, and the estimated pose (green) against the ground truth (orange). Image: IPD by Intrinsic, Kalra et al., CVPR 2024, CC BY 4.0." fit="contain" ratio="1576 / 520" />
+
+<Figure n={3} src="/img/freeze-features.jpg" alt="A cordless drill beside the same drill as a point cloud; the chuck is blue, the body and labels green, the trigger red and the grip pink" caption="A drill's CAD model, and 40,000 points sampled from it, coloured by their DINOv2 features. Parts with similar features get similar colours. Model: YCB Object and Model Set, Calli et al., 2015." fit="contain" ratio="1800 / 937" />
+
+## Results
+
+The first full run, on one bin image with five copies of one part. It is not yet an evaluation against the paper.
+
+<FreezeResults />
+
+## Limitations
+
+Most misses in that run were 180-degree flips: the visible face stays in place, so both poses look alike to the features.
+
+We implemented symmetry disambiguation but disabled it for the competition run.
+
+<Figure n={4} src="/img/freeze-overlay-failure.jpg" alt="Estimated pose drawn over a bin image, rotated about 180 degrees from the dashed ground-truth axes" caption="A flipped pose from the same run. Dashed axes show the ground truth. Image: IPD by Intrinsic, Kalra et al., CVPR 2024, CC BY 4.0." fit="contain" ratio="1 / 1" />
+
+## Planned work
+
+- Re-evaluate the pipeline on the BOP benchmark, so its results can be compared with the paper's.
+- Fix the current segmentation errors: with automatic SAM-6D masks, none of the three poses was correct.

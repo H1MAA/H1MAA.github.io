@@ -1,0 +1,80 @@
+---
+import './theme.css';
+import Header from './Header.astro';
+import Pic from '../../components/Pic.astro';
+import LiveRegistration from '../../components/figures/LiveRegistration.astro';
+import { getRegistration } from '../../lib/registration-data';
+import { render } from 'astro:content';
+import type { ProjectProps } from '../types';
+const { entry, base } = Astro.props as ProjectProps;
+const d = entry.data;
+const { Content } = await render(entry);
+const registration = entry.id === 'freeze' ? getRegistration() : null;
+const code = d.links.find((l) => l.label === 'Code')?.href ?? d.code;
+---
+<div class="qt">
+  <div class="wrap">
+    <Header base={base} crumbs={[{ label: 'projects', href: `${base}#projects` }, { label: entry.id }]} />
+    <main id="main" class="man">
+      <h2 class="label">NAME</h2>
+      <div>
+        <h1>{d.title}</h1>
+        <p class="title">{d.subtitle}</p>
+      </div>
+
+      {code && (
+        <>
+          <h2 class="label">SYNOPSIS</h2>
+          <pre class="term">{`$ git clone ${code}`}</pre>
+        </>
+      )}
+
+      {registration ? (
+        <>
+          <h2 class="label">FIGURE</h2>
+          <LiveRegistration ratio="21 / 9" data={registration} label="FreeZe aligning the part to the scene: scene points in grey, the model in blue moving to its estimated pose, then the pose's X, Y and Z axes" caption="FreeZe aligning one part in a real bin scene: rejected guesses, then ICP, then the pose. Drag to turn the view." />
+        </>
+      ) : d.lead && (
+        <>
+          <h2 class="label">IMAGE</h2>
+          <Pic src={d.lead.src} alt={d.lead.alt} ratio={d.leadFit === 'contain' ? '16 / 7' : '21 / 9'} fit={d.leadFit} />
+        </>
+      )}
+
+      <h2 class="label">DESCRIPTION</h2>
+      <div class="prose"><Content /></div>
+
+      {d.whatIDid.length > 0 && (
+        <>
+          <h2 class="label">MY PART</h2>
+          <ul>{d.whatIDid.map((w) => <li>{w}</li>)}</ul>
+        </>
+      )}
+
+      {d.revisions.length > 0 && (
+        <>
+          <h2 class="label">HISTORY</h2>
+          <ul class="revs">
+            {d.revisions.map((r) => <li class:list={{ todo: !r.done }}><span class="mono">{r.done ? '[x]' : '[ ]'}</span> rev {r.rev.toLowerCase()}: {r.label} <span class="muted">({r.date})</span></li>)}
+          </ul>
+        </>
+      )}
+
+      <h2 class="label">DETAILS</h2>
+      <dl>
+        {d.team && <><dt>team</dt><dd>{d.team}</dd></>}
+        {d.stack.length > 0 && <><dt>stack</dt><dd>{d.stack.join(', ')}</dd></>}
+      </dl>
+
+      {d.credits && (
+        <>
+          <h2 class="label" id="credits">CREDITS</h2>
+          <p>{d.credits}</p>
+        </>
+      )}
+
+      <h2 class="label">SEE ALSO</h2>
+      <ul class="cmds">{d.links.map((l) => <li><a href={l.href}>{l.label.toLowerCase()}</a></li>)}<li><a href={base}>~/ibrahim</a></li></ul>
+    </main>
+  </div>
+</div>

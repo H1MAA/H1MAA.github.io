@@ -1,0 +1,19 @@
+---
+// Theme preview of Home. Exists only while SHOW_THEME_PREVIEWS is true; noindex and out of the sitemap.
+import Base from '../../../layouts/Base.astro';
+import profile from '../../../data/profile.json';
+import { themes } from '../../../themes';
+import { THEMES, SHOW_THEME_PREVIEWS, type ThemeName } from '../../../site.config';
+import { getProjects } from '../../../lib/projects';
+import { homeTitle, homeDescription } from '../../../lib/meta';
+
+export function getStaticPaths() {
+  return SHOW_THEME_PREVIEWS ? THEMES.map((theme) => ({ params: { theme } })) : [];
+}
+const theme = Astro.params.theme as ThemeName;
+const { Home } = themes[theme];
+const projects = await getProjects();
+---
+<Base title={`${homeTitle} (${theme} preview)`} description={homeDescription} route={`/preview/${theme}/`} theme={theme} noindex previewPath="">
+  <Home profile={profile} projects={projects} base={`/preview/${theme}/`} />
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { themes } from '../themes';
+import { THEME } from '../site.config';
+import { pageTitle } from '../lib/meta';
+const { Page } = themes[THEME];
+---
+<Base title={pageTitle('Page not found')} description="This page does not exist. The home page lists everything on the site." route="/404.html" theme={THEME} noindex>
+  <Page base="/" title="No position fix for this page.">
+    <p><a href="/">Go to the home page</a></p>
+  </Page>
+</Base>

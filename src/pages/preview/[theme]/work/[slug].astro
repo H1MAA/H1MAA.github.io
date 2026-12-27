@@ -1,0 +1,19 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { themes } from '../../../../themes';
+import { THEMES, SHOW_THEME_PREVIEWS, type ThemeName } from '../../../../site.config';
+import { getPagedProjects, type ProjectEntry } from '../../../../lib/projects';
+import { pageTitle } from '../../../../lib/meta';
+
+export async function getStaticPaths() {
+  if (!SHOW_THEME_PREVIEWS) return [];
+  const paged = await getPagedProjects();
+  return THEMES.flatMap((theme) => paged.map((entry) => ({ params: { theme, slug: entry.id }, props: { entry } })));
+}
+const theme = Astro.params.theme as ThemeName;
+const { entry } = Astro.props as { entry: ProjectEntry };
+const { Project } = themes[theme];
+---
+<Base title={`${pageTitle(entry.data.title)} (${theme} preview)`} description={`${entry.data.subtitle}. ${entry.data.summary}`} route={`/preview/${theme}/work/${entry.id}/`} theme={theme} noindex previewPath={`work/${entry.id}/`}>
+  <Project entry={entry} base={`/preview/${theme}/`} />
+</Base>

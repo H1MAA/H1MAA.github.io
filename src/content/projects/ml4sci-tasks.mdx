@@ -1,0 +1,47 @@
+---
+title: "Particle classification and generative modelling"
+summary: "Two separate projects: a ResNet-18 that tells electrons from photons in calorimeter images, and a variational autoencoder that learns a compact code for rotated digits."
+order: 3
+image: { src: "/img/ml4sci-tasks-card.png", alt: "The two tasks: the particle classifier's validation accuracy by epoch, and rotated digits with their reconstructions by the autoencoder" }
+code: "https://github.com/H1MAA/ML4SCI-E2E-Test-Tasks"
+codeNote: null
+hasPage: true
+subtitle: "Two separate deep learning tasks: a detector-image classifier and a variational autoencoder"
+team: "Ibrahim Hamoda"
+stack: ["Python", "PyTorch", "torchvision", "h5py", "NumPy"]
+whatIDid:
+  - "Adapted an ImageNet ResNet-18 to two-channel calorimeter images."
+  - "Wrote the VAE in plain PyTorch."
+  - "Trained the VAE and added tests in 2026."
+links: 
+  - { label: "Code", href: "https://github.com/H1MAA/ML4SCI-E2E-Test-Tasks" }
+credits: "ML4SCI set both tasks for Google Summer of Code 2025 applicants and provided the calorimeter data. K. He et al., Deep Residual Learning (2016); D. P. Kingma and M. Welling, Auto-Encoding Variational Bayes (2014); MNIST."
+copy: final
+---
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+Two separate tasks, each with its own data and model. I wrote both on my own over three days in April 2025.
+
+## Electron vs photon classification
+
+The input is a 32x32 image with two channels from a particle detector's calorimeter. The model labels each image as an electron or a photon.
+
+I started from a ResNet-18 pretrained on ImageNet, replaced its first layer to take two channels, added a small classification head, and trained all layers.
+
+<Figure n={1} src="/img/ml4sci-tasks-classifier-accuracy.png" alt="Line chart of validation accuracy over 25 epochs, rising from 0.64 to a best of 0.7245 at epoch 13, then flat" caption="Validation accuracy per epoch. It stops improving after epoch 13." fit="contain" ratio="1600 / 840" />
+
+It reached 0.7245 validation accuracy on 99,600 images (one unseeded run). It still needs a held-out test split.
+
+## Variational autoencoder for rotated digits
+
+The data is handwritten ones and twos from MNIST, each rotated in 30 degree steps. The autoencoder compresses an image to 20 numbers, its latent code, and decodes them back into an image.
+
+<Figure n={2} src="/img/ml4sci-tasks-vae-reconstructions.png" alt="Eight rotated handwritten ones and twos above their blurrier reconstructions" caption="Validation digits (top) and their reconstructions (bottom)." fit="contain" ratio="672 / 216" />
+
+<Figure n={3} src="/img/ml4sci-tasks-vae-latent-traversal.png" alt="Grid of generated digits; each row morphs between tilted ones and upright twos as one latent value changes" caption="Each row changes one latent dimension from -3 to 3; digit identity and rotation change together." fit="contain" />
+
+<Figure n={4} src="/img/ml4sci-tasks-vae-latent-pca.png" alt="Two scatter plots of latent codes, coloured by digit and by rotation angle" caption="Latent codes of 2,000 validation images: the two digits separate; angle shows structure only for the ones." fit="contain" />
+
+It reached a validation loss of 0.0442 after 10 epochs (one run). The code mixes digit identity with rotation, and rotated twos come out blurry.

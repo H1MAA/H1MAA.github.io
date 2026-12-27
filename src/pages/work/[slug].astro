@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { themes } from '../../themes';
+import { THEME } from '../../site.config';
+import { getPagedProjects, type ProjectEntry } from '../../lib/projects';
+import { pageTitle } from '../../lib/meta';
+
+export async function getStaticPaths() {
+  return (await getPagedProjects()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: ProjectEntry };
+const { Project } = themes[THEME];
+---
+<Base title={pageTitle(entry.data.title)} description={`${entry.data.subtitle}. ${entry.data.summary}`} route={`/work/${entry.id}/`} theme={THEME} ogImage={`/og/work/${entry.id}.png`}>
+  <Project entry={entry} base="/" />
+</Base>

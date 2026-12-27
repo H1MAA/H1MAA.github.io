@@ -1,0 +1,14 @@
+---
+interface Props { base: string; onHome?: boolean; }
+const { base, onHome = false } = Astro.props;
+const at = (id: string) => (onHome ? `#${id}` : `${base}#${id}`);
+---
+<header class="top">
+  <a href={base} class="brand">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="16" x2="20" y2="16" stroke="var(--axis-x)" /><line x1="6" y1="16" x2="6" y2="2" stroke="var(--axis-y)" /><line x1="6" y1="16" x2="1.5" y2="20.5" stroke="var(--axis-z)" /></g></svg>
+    Ibrahim Hamoda
+  </a>
+  <nav aria-label="Site">
+    <a href={at('experience')}>Experience</a><a href={at('projects')}>Projects</a><a href={at('education')}>Education</a><a href={at('contact')}>Contact</a>
+  </nav>
+</header>

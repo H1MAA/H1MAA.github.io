@@ -1,0 +1,103 @@
+---
+import './theme.css';
+import Header from './Header.astro';
+import Pic from '../../components/Pic.astro';
+import FrameMark from './FrameMark.astro';
+import LiveRegistration from '../../components/figures/LiveRegistration.astro';
+import { getRegistration } from '../../lib/registration-data';
+import { monthYear, projectHref, groupBy, frameId } from '../../lib/format';
+import type { HomeProps } from '../types';
+const { profile, projects, base } = Astro.props as HomeProps;
+const registration = getRegistration();
+// Experience as keyframes: each role gets a small axes mark on a dashed trajectory, turned slightly differently.
+const groups = groupBy(profile.experience);
+const offsets = groups.map((_, gi) => groups.slice(0, gi).reduce((n, g) => n + g.items.length, 0));
+const turns = [-8, 10, -14, 6, -4, 12];
+---
+<div class="fr">
+  <div class="wrap">
+    <Header base={base} onHome />
+    <main id="main">
+      <section id="about" class="hero" aria-labelledby="name" data-fp="">
+        <div class="photo"><Pic src={profile.photo.src} alt={profile.photo.alt} ratio="4 / 5" /></div>
+        <div class="intro">
+          <h1 id="name">{profile.name}</h1>
+          <p class="title">{profile.title}</p>
+          <p class="degree">{profile.degree}</p>
+          <div class="bio">{profile.bio.split("\n\n").map((para) => <p>{para}</p>)}</div>
+          <ul class="links">{profile.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </div>
+      </section>
+
+      <section id="experience" class="section" data-fp="experience">
+        <h2><FrameMark class="hm" rest={-4} />Experience</h2>
+        {groups.map((g, gi) => (
+          <>
+            <h3 class="group" id={`exp-${frameId(g.group)}`} data-fp={`experience/${frameId(g.group)}`}>{g.group}</h3>
+            {g.items.map((x, i) => (
+              <div class="row kf-row">
+                <FrameMark class="kf" rest={turns[(offsets[gi] + i) % turns.length]} />
+                <p class:list={['when', { now: gi === 0 && i === 0 && x.end === 'now' }]}>{monthYear(x.start)} to {monthYear(x.end)}</p>
+                <div><h4>{x.role}, {x.org}</h4>{x.gloss && <p class="muted gloss">{x.gloss[0].toUpperCase() + x.gloss.slice(1)}.</p>}<p class="muted">{x.summary}</p>{x.points?.length > 0 && <ul class="points">{x.points.map((pt) => <li>{pt}</li>)}</ul>}</div>
+              </div>
+            ))}
+          </>
+        ))}
+      </section>
+
+      <section id="projects" class="section" data-fp="projects">
+        <h2 style="margin-bottom: 24px"><FrameMark class="hm" rest={6} />Projects</h2>
+        {projects.map((p) => {
+          const href = projectHref(base, p.id, p.data.hasPage);
+          return (
+            <article class="proj" id={`proj-${p.id}`} data-fp={`projects/${frameId(p.id)}`}>
+              <div class="thumb">
+                {p.id === 'freeze' && registration
+                  ? <LiveRegistration data={registration} label="FreeZe estimating a part's pose: scene points in grey, the model placed at its estimated pose in blue, and the pose's X, Y and Z axes" />
+                  : <Pic src={p.data.image.src} still={p.data.image.still} alt={p.data.image.alt} />}
+              </div>
+              <div class="info">
+                <h3>{href ? <a href={href} class="plain">{p.data.title}</a> : p.data.title}</h3>
+                <p>{p.data.summary}</p>
+                <p class="links">
+                  {p.data.code ? <a href={p.data.code}>Code</a> : p.data.codeNote && <span class="muted">{p.data.codeNote}</span>}
+                  {href && <a href={href}>Read more<span class="visually-hidden"> about {p.data.title}</span></a>}
+                </p>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      <section id="education" class="section" data-fp="education">
+        <h2><FrameMark class="hm" rest={-7} />Education</h2>
+        {profile.education.map((e) => (
+          <div class="row">
+            <p class="when">{e.start} to {e.end}</p>
+            <div>
+              <h3>{e.degree}</h3>
+              <p class="muted">{e.school}</p>
+              <dl class="facts">
+                {e.gpa && <><dt>GPA</dt><dd>{e.gpa}</dd></>}
+                {e.project && <><dt>Graduation project</dt><dd>{e.project}</dd></>}
+                {e.coursework?.length > 0 && <><dt>Relevant coursework</dt><dd><ul class="courses">{e.coursework.map((c) => <li>{c}</li>)}</ul></dd></>}
+              </dl>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section id="contact" class="section" data-fp="contact">
+        <h2><FrameMark class="hm" rest={5} />Contact</h2>
+        <p class="bio">{profile.contact.text}</p>
+        <ul class="links">{profile.contact.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </section>
+    </main>
+    <footer>Updated {profile.updated}. <a href="/colophon/">Colophon</a></footer>
+  </div>
+</div>
+<script>
+  import { initFrameSprings, initFramePath } from '../../scripts/frames-motion';
+  initFrameSprings();
+  initFramePath();
+</script>

@@ -1,0 +1,39 @@
+---
+// Static frame of a FreeZe registration: scene points, the model at its estimated pose, and the pose's axes.
+// Drawn at build time from freeze-registration.json, so it needs no JavaScript.
+import { applyTransform, viewPoint, fitBox, type RegistrationExport, type Vec3 } from '../../lib/registration';
+interface Props { data: RegistrationExport; label: string; ratio?: string; }
+const { data, label, ratio = '16 / 10' } = Astro.props;
+const [rw, rh] = ratio.split('/').map((n) => Number(n.trim()));
+const W = 480, H = Math.round((480 * rh) / rw);
+const yaw = 0.35, pitch = -0.45;
+const T = data.final;
+const placed = data.model.map((p) => applyTransform(T, p));
+const centre = placed.reduce((a, p) => [a[0] + p[0] / placed.length, a[1] + p[1] / placed.length, a[2] + p[2] / placed.length], [0, 0, 0]) as Vec3;
+// Axis length: 70% of the model's largest extent.
+const ext = Math.max(...[0, 1, 2].map((i) => Math.max(...data.model.map((p) => p[i])) - Math.min(...data.model.map((p) => p[i]))));
+const origin: Vec3 = [T[3], T[7], T[11]];
+const axisEnd = (col: number): Vec3 => [origin[0] + T[col] * ext * 0.7, origin[1] + T[4 + col] * ext * 0.7, origin[2] + T[8 + col] * ext * 0.7];
+const v = (p: Vec3) => viewPoint(p, centre, yaw, pitch);
+const scene2 = data.scene.map(v), model2 = placed.map(v);
+const axes = [0, 1, 2].map((c) => [v(origin), v(axisEnd(c))] as [[number, number], [number, number]]);
+const fit = fitBox([...scene2, ...model2, ...axes.flat()], W, H, 18);
+const f = (p: [number, number]) => fit(p).map((n) => n.toFixed(1));
+const axisCls = ['ax-x', 'ax-y', 'ax-z'];
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} class="registration" style={`aspect-ratio: ${ratio}`}>
+  <g class="scene">{scene2.map((p) => { const [x, y] = f(p); return <circle cx={x} cy={y} r="1.7" />; })}</g>
+  <g class="model">{model2.map((p) => { const [x, y] = f(p); return <circle cx={x} cy={y} r="1.9" />; })}</g>
+  <g class="axes">
+    {axes.map(([a, b], i) => { const [x1, y1] = f(a); const [x2, y2] = f(b); return <line x1={x1} y1={y1} x2={x2} y2={y2} class={axisCls[i]} />; })}
+  </g>
+</svg>
+<style>
+  .registration { display: block; width: 100%; height: auto; background: color-mix(in srgb, var(--ink) 4%, var(--ground)); border: 1px solid var(--rule); box-sizing: border-box; }
+  .scene circle { fill: var(--muted); opacity: 0.8; }
+  .model circle { fill: var(--accent); opacity: 0.9; }
+  .axes line { stroke-width: 3.5; stroke-linecap: round; }
+  .ax-x { stroke: var(--axis-x); }
+  .ax-y { stroke: var(--axis-y); }
+  .ax-z { stroke: var(--axis-z); }
+</style>

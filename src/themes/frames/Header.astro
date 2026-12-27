@@ -1,0 +1,26 @@
+---
+// Sticky header. Beside the name, a frame path shows where you are, written like a robotics frame
+// lookup: "you / experience / student_teams". On Home a script keeps it in step with scrolling;
+// other pages pass a fixed path. Each part links back up the tree.
+interface Crumb { label: string; href: string; }
+interface Props { base: string; onHome?: boolean; path?: Crumb[]; }
+const { base, onHome = false, path = [] } = Astro.props;
+const at = (id: string) => (onHome ? `#${id}` : `${base}#${id}`);
+const crumbs: Crumb[] = [{ label: 'you', href: onHome ? '#about' : base }, ...path];
+---
+<header class="top">
+  <div class="id">
+    <a href={base} class="brand">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="16" x2="20" y2="16" stroke="var(--axis-x)" /><line x1="6" y1="16" x2="6" y2="2" stroke="var(--axis-y)" /><line x1="6" y1="16" x2="1.5" y2="20.5" stroke="var(--axis-z)" /></g></svg>
+      Ibrahim Hamoda
+    </a>
+    <nav class="fpath" aria-label="Where you are on the page" data-live={onHome ? '' : undefined}>
+      {crumbs.map((c, i) => (
+        <span class="crumb"><span class="sep" aria-hidden="true">/</span><a href={c.href} aria-current={i === crumbs.length - 1 ? 'location' : undefined}>{c.label}</a></span>
+      ))}
+    </nav>
+  </div>
+  <nav class="links-nav" aria-label="Site">
+    <a href={at('experience')}>Experience</a><a href={at('projects')}>Projects</a><a href={at('education')}>Education</a><a href={at('contact')}>Contact</a>
+  </nav>
+</header>

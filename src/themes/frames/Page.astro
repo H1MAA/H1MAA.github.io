@@ -1,0 +1,19 @@
+---
+import './theme.css';
+import Header from './Header.astro';
+import { frameId } from '../../lib/format';
+import type { PageProps } from '../types';
+const { base, title } = Astro.props as PageProps;
+// Short titles (CV, Colophon) become the frame name; the long 404 title becomes not_found.
+const label = title.length > 20 ? 'not_found' : frameId(title);
+---
+<div class="fr">
+  <div class="wrap">
+    <Header base={base} path={[{ label, href: '#main' }]} />
+    <main id="main" class="page">
+      <h1>{title}</h1>
+      <slot />
+    </main>
+    <footer><a href={base}>Back to the home page</a></footer>
+  </div>
+</div>

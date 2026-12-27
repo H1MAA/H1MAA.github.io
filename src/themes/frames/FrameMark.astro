@@ -1,0 +1,7 @@
+---
+// A small X/Y/Z axes mark. With data-frame it becomes a spring (frames-motion.ts): scrolling and the
+// mouse disturb it and it settles back to its rest angle. Without JavaScript it simply sits at rest.
+interface Props { rest?: number; size?: number; class?: string; }
+const { rest = 0, size = 22, class: cls } = Astro.props;
+---
+<span class:list={['fm', cls]} data-frame data-rest={rest} style={`transform: rotate(${rest}deg)`} aria-hidden="true"><svg viewBox="-6 -14 22 22" width={size} height={size}><g stroke-width="2.2" stroke-linecap="round"><line x1="0" y1="0" x2="13" y2="0" class="kx" /><line x1="0" y1="0" x2="0" y2="-12" class="ky" /><line x1="0" y1="0" x2="-5" y2="6" class="kz" /></g></svg></span>

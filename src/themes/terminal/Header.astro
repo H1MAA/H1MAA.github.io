@@ -1,0 +1,14 @@
+---
+// Breadcrumb-style header: ~/ibrahim / section / page.
+interface Props { base: string; onHome?: boolean; crumbs?: { label: string; href?: string }[]; }
+const { base, onHome = false, crumbs = [] } = Astro.props;
+const at = (id: string) => (onHome ? `#${id}` : `${base}#${id}`);
+---
+<header class="top">
+  <nav aria-label="Site">
+    <a href={base} class="home">~/ibrahim</a>
+    {crumbs.length === 0
+      ? <><a href={at('experience')}>experience</a> <a href={at('projects')}>projects</a> <a href={at('education')}>education</a> <a href={at('contact')}>contact</a></>
+      : crumbs.map((c) => <><span class="sep" aria-hidden="true">/</span> {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>} </>)}
+  </nav>
+</header>

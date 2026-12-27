@@ -1,0 +1,57 @@
+---
+title: "End-to-end driving in CARLA"
+summary: "Graduation project: a driving model that fuses camera frames and optical flow with attention, then predicts waypoints for a PID controller to follow in CARLA."
+order: 2
+image: { src: "/img/carla-driving.webp", still: "/img/carla-driving-still.jpg", alt: "Top-down view of a car following its lane in CARLA, driven by the TCP baseline we retrained" }
+code: "https://github.com/The-Grad-Proj"
+codeNote: null
+hasPage: true
+subtitle: "Planning a path as waypoints from camera frames and optical flow"
+lead: { src: "/img/carla-architecture.png", alt: "Model architecture: camera frames and optical flow each pass through a ResNet-18, are fused by multi-head attention, and a chain of four GRU steps with a goal location outputs four waypoints" }
+leadFit: contain
+team: "Omar Zaitoun, Merna El-Shawa, Dana Hamdy, Ahmed Reda, Ahmed Bahey, Ahmed Anan and Norhan Mohamed"
+stack: ["Python", "PyTorch", "OpenCV", "CARLA"]
+whatIDid:
+  - "Model architecture and training."
+  - "The CARLA agent: frame buffering, optical flow and vehicle control."
+  - "Reproduced TransFuser and TCP, and trained TCP from scratch."
+  - "Benchmarked all four models on the same routes."
+links:
+  - { label: "Code", href: "https://github.com/The-Grad-Proj" }
+credits: "Built on Chingis Oinar's Let Transformer Be a Car (2021). The waypoint decoder follows TransFuser; the PID controller and data loaders come from TCP. Benchmarked with the CARLA Leaderboard. Graduation project, Alexandria University, 2025."
+copy: final
+---
+import Figure from '../../components/Figure.astro';
+
+## Overview
+
+Our eight-person graduation project was a lightweight end-to-end driving model: camera images in, driving commands out, without LiDAR. We tested it in the CARLA simulator.
+
+## Method
+
+The diagram at the top shows the final model. Two ResNet-18 encoders read the last five camera frames and the optical flow between them. An attention layer fuses the two streams.
+
+A GRU decoder then predicts four waypoints towards the next goal point, one after the other. Two PID controllers turn them into steering, throttle and brake.
+
+## Results
+
+We compared it with our first version, which predicted the controls directly, and with two published models. All four drove the same small set of routes, so the scores are not comparable with the public leaderboard.
+
+| Model | Predicts | Driving score | Route completion (%) |
+|---|---|---|---|
+| First version | Controls | 2.1 | 5.3 |
+| Final model | Waypoints | 10.4 | 20.5 |
+| TCP, trained by us | Waypoints and controls | 68.2 | 87.2 |
+| TransFuser, authors' weights | Waypoints | 74.4 | 88.5 |
+
+Predicting waypoints raised the driving score from 2.1 to 10.4. The published models remained far ahead.
+
+<Figure n={1} src="/img/carla-driving.webp" still="/img/carla-driving-still.jpg" alt="Top-down view of a car following its lane in CARLA" caption="TCP, one of the two published models we reproduced, driving in CARLA with the weights I trained." ratio="480 / 299" />
+
+## Limitations
+
+The model often stopped at a stop sign or behind traffic and did not start again: it kept predicting waypoints at its own position.
+
+With limited computing power, we could train the model on only a small subset of synthetic CARLA data, so its scores are not directly comparable with the state of the art.
+
+Some published agents also add hand-written rules around the network: TransFuser's creeps forward after being stuck, and InterFuser's controller brakes for red lights. The model we scored had no such rules. PID steering and speed control followed its waypoints directly.
