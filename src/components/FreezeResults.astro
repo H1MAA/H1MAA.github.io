@@ -1,12 +1,11 @@
 ---
-// FreeZe results from the GPU run (src/data/freeze-results.json, exported by the FreeZe repo).
+// Latest FreeZe results (src/data/freeze-results.json, from the FreeZe repo's README).
 // One image, one object: a smoke test, stated as such under the table.
 import results from '../data/freeze-results.json';
 const labels: Record<string, string> = {
-  'GT/fused': 'Visual and geometric features',
-  'GT/geometric': 'Geometric only',
-  'GT/visual': 'Visual only',
-  'SAM-6D/fused': 'Both, with automatic SAM-6D masks',
+  fused: 'Visual and geometric features',
+  geometric: 'Geometric only',
+  visual: 'Visual only',
 };
 const rows = Object.entries(results.counts).map(([k, c]) => ({ label: labels[k] ?? k, correct: c.correct, runs: c.runs }));
 ---
@@ -19,7 +18,7 @@ const rows = Object.entries(results.counts).map(([k, c]) => ({ label: labels[k] 
       </tbody>
     </table>
   </div>
-  <figcaption>Correct means an average point error under 10% of the part's size. The first three rows use ground-truth masks.</figcaption>
+  <figcaption>Correct means an average point error under 10% of the part's size. All rows use ground-truth masks, and the pose step ran on saved features.</figcaption>
 </figure>
 <style>
   .results { margin: 24px 0; }

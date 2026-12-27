@@ -15,7 +15,7 @@ whatIDid:
   - "Model architecture and training."
   - "The CARLA agent: frame buffering, optical flow and vehicle control."
   - "Reproduced TransFuser and TCP, and trained TCP from scratch."
-  - "Benchmarked all four models on the same routes."
+  - "Benchmarked our model and both published ones on the same routes."
 links:
   - { label: "Code", href: "https://github.com/The-Grad-Proj" }
 credits: "Built on Chingis Oinar's Let Transformer Be a Car (2021). The waypoint decoder follows TransFuser; the PID controller and data loaders come from TCP. Benchmarked with the CARLA Leaderboard. Graduation project, Alexandria University, 2025."
@@ -29,22 +29,21 @@ Our eight-person graduation project was a lightweight end-to-end driving model: 
 
 ## Method
 
-The diagram at the top shows the final model. Two ResNet-18 encoders read the last five camera frames and the optical flow between them. An attention layer fuses the two streams.
+The diagram at the top shows the model. Two ResNet-18 encoders read the last five camera frames and the optical flow between them. An attention layer fuses the two streams.
 
 A GRU decoder then predicts four waypoints towards the next goal point, one after the other. Two PID controllers turn them into steering, throttle and brake.
 
 ## Results
 
-We compared it with our first version, which predicted the controls directly, and with two published models. All four drove the same small set of routes, so the scores are not comparable with the public leaderboard.
+We compared the model with two published ones. All three drove the same small set of routes, so the scores are not comparable with the public leaderboard.
 
 | Model | Predicts | Driving score | Route completion (%) |
 |---|---|---|---|
-| First version | Controls | 2.1 | 5.3 |
-| Final model | Waypoints | 10.4 | 20.5 |
+| Our model | Waypoints | 10.4 | 20.5 |
 | TCP, trained by us | Waypoints and controls | 68.2 | 87.2 |
 | TransFuser, authors' weights | Waypoints | 74.4 | 88.5 |
 
-Predicting waypoints raised the driving score from 2.1 to 10.4. The published models remained far ahead.
+The published models scored far higher than ours.
 
 <Figure n={1} src="/img/carla-driving.webp" still="/img/carla-driving-still.jpg" alt="Top-down view of a car following its lane in CARLA" caption="TCP, one of the two published models we reproduced, driving in CARLA with the weights I trained." ratio="480 / 299" />
 

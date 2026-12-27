@@ -40,7 +40,7 @@ The authors released no code, so we rebuilt the method from the paper for OpenCV
 
 ## Method
 
-Every point on the CAD model gets two descriptors: DINOv2 features from rendered views, and GeDi features from its geometry. The same descriptors are computed for the part in the scene and matched to the model, then RANSAC and ICP give the pose.
+Every point on the CAD model gets two descriptors: DINOv2 features from rendered views, and GeDi features from its geometry. The same descriptors are computed for the part in the scene and matched to the model. RANSAC proposes several poses, ICP refines them, and the one that explains the most scene points is kept.
 
 <Figure n={1} caption="The pipeline, each stage styled by who built it."><FreezePipeline /></Figure>
 
@@ -50,19 +50,13 @@ Every point on the CAD model gets two descriptors: DINOv2 features from rendered
 
 ## Results
 
-The first full run, on one bin image with five copies of one part. It is not yet an evaluation against the paper.
+A check on one bin image with five copies of one part, each tried with 11 random seeds. It is not yet an evaluation against the paper.
 
 <FreezeResults />
 
-After that run I changed how the final pose is chosen: several candidates are refined, and the one that explains the most scene points is kept. Re-running only that step on the saved features of the same image, with ground-truth masks and 11 random seeds for each of the five parts, gave 49 correct poses out of 55 with visual and geometric features.
-
 ## Limitations
 
-Most misses in the full run were 180-degree flips: the visible face stays in place, so both poses look alike to the features.
-
-We implemented symmetry disambiguation but disabled it for the competition run.
-
-<Figure n={4} src="/img/freeze-overlay-failure.jpg" alt="Estimated pose drawn over a bin image, rotated about 180 degrees from the dashed ground-truth axes" caption="A flipped pose from the same run. Dashed axes show the ground truth. Image: IPD by Intrinsic, Kalra et al., CVPR 2024, CC BY 4.0." fit="contain" ratio="1 / 1" />
+The misses are 180-degree flips: the visible face stays in place, so both poses look alike to the features.
 
 ## Planned work
 
